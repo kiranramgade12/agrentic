@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KrishiMitra AI · Multi-Agent Farm Copilot</title>
+<meta name="description" content="KrishiMitra AI – an agentic, multilingual copilot that turns live weather, crop-risk, market and scheme intelligence into a daily action plan for Indian farmers." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🌾</span>
+    <div>
+      <h1>KrishiMitra AI</h1>
+      <p>Multi-agent farm copilot · Build 2036 · Applied AI &amp; Agentic Intelligence</p>
+    </div>
+  </div>
+  <button id="settingsBtn" class="ghost" aria-label="Settings">⚙️ LLM settings</button>
+</header>
+
+<main class="layout">
+  <section class="panel input-panel">
+    <h2>Tell KrishiMitra about your farm</h2>
+    <form id="farmForm">
+      <label>Village / town / district
+        <input id="location" required placeholder="e.g. Jath, Sangli" value="Jath, Sangli" />
+      </label>
+      <div class="row">
+        <label>Crop
+          <select id="crop"></select>
+        </label>
+        <label>Crop stage
+          <select id="stage">
+            <option value="sowing">Sowing / nursery</option>
+            <option value="vegetative" selected>Vegetative growth</option>
+            <option value="flowering">Flowering / fruiting</option>
+            <option value="harvest">Near harvest</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Land (acres)
+          <input id="land" type="number" min="0.1" step="0.1" value="2.5" />
+        </label>
+        <label>Irrigation
+          <select id="irrigation">
+            <option value="rainfed">Rainfed</option>
+            <option value="borewell" selected>Borewell / well</option>
+            <option value="canal">Canal</option>
+            <option value="drip">Drip / sprinkler</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Answer language
+          <select id="lang">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="mr">मराठी (Marathi)</option>
+          </select>
+        </label>
+        <label>Kisan Credit Card?
+          <select id="kcc">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </label>
+      </div>
+      <label>Your question (optional)
+        <textarea id="question" rows="3" placeholder="e.g. Should I spray this week, and should I sell now or hold?">Should I irrigate or spray this week, and should I sell now or wait?</textarea>
+      </label>
+      <button type="submit" id="runBtn" class="primary">▶ Run agents</button>
+      <p class="hint" id="modeHint"></p>
+    </form>
+  </section>
+
+  <section class="panel trace-panel">
+    <h2>Agent trace <span class="muted">(how the copilot reasons)</span></h2>
+    <ol id="trace" class="trace"><li class="empty">Run the agents to see the Orchestrator plan, call tools and hand off between specialists.</li></ol>
+  </section>
+
+  <section class="panel result-panel">
+    <h2>Today's action plan</h2>
+    <div id="cards" class="cards"></div>
+    <article id="plan" class="plan"><p class="muted">Your plan will appear here.</p></article>
+    <div class="actions">
+      <button id="speakBtn" class="ghost" disabled>🔊 Read aloud</button>
+      <button id="copyBtn" class="ghost" disabled>📋 Copy plan</button>
+    </div>
+  </section>
+
+  <section class="panel act-panel" id="actPanel">
+    <h2>🤖 Agents that <i>act</i> for you <span class="muted">(not just advise)</span></h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="swarm">🐛 Village Swarm</button>
+      <button class="tab" data-tab="claim">🛡️ Claim Guardian <span id="claimBadge" class="badge" hidden>!</span></button>
+      <button class="tab" data-tab="bargain">💬 Bargaining Agent</button>
+    </div>
+
+    <div class="tabpane" id="pane-swarm">
+      <div class="act-grid">
+        <svg id="radar" viewBox="0 0 320 320" aria-label="Pest spread map"></svg>
+        <div id="swarmInfo" class="muted">Run the agents first. Your farm agent will ask neighbouring farm agents (anonymous, 1 km grid) about pest sightings and predict whether an outbreak is heading your way.</div>
+      </div>
+    </div>
+
+    <div class="tabpane" id="pane-claim" hidden>
+      <div class="row3">
+        <label>Farmer name <input id="farmerName" value="Kiran Ramgade" /></label>
+        <label>Survey / Gat no. <input id="surveyNo" value="Gat 214/2" /></label>
+        <label>Insurance <select id="insured"><option value="pmfby">Enrolled in PMFBY</option><option value="none">Not insured</option></select></label>
+      </div>
+      <div id="claimInfo" class="muted">Run the agents first. The Claim Guardian watches the last 72 hours for hail, heavy rain or storms on your farm.</div>
+      <div class="actions"><button id="simHail" class="ghost">🌩️ Simulate hailstorm (demo)</button></div>
+    </div>
+
+    <div class="tabpane" id="pane-bargain" hidden>
+      <div class="row3">
+        <label>Quantity to sell <input id="qty" type="number" min="1" value="40" /></label>
+        <label>Quality grade <select id="grade"><option value="A" selected>A: sorted, premium</option><option value="B">B: standard</option><option value="C">C: mixed</option></select></label>
+        <label>&nbsp;<button id="bargainBtn" class="primary" disabled>💬 Start bargaining</button></label>
+      </div>
+      <div id="chats" class="chats"></div>
+      <div id="dealBox"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h3>LLM settings (optional)</h3>
+    <p class="muted">Without a key, KrishiMitra runs fully in <b>offline rule-engine mode</b>. Add a Google Gemini API key to let the Synthesizer agent write a natural, multilingual plan. The key stays in your browser only.</p>
+    <label>Gemini API key <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" /></label>
+    <label>Model <input id="model" value="gemini-2.5-flash" /></label>
+    <menu>
+      <button value="clear" id="clearKey" class="ghost">Clear key</button>
+      <button value="save" class="primary">Save</button>
+    </menu>
+  </form>
+</dialog>
+
+<footer>Weather: Open-Meteo (live). Market prices are illustrative demo data. Scheme details are summaries — always confirm on the official portal. Not a substitute for your local Krishi Vigyan Kendra.</footer>
+
+<script src="knowledge.js"></script>
+<script src="agents.js"></script>
+<script src="action-agents.js"></script>
+<script src="act-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
