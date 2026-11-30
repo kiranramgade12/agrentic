@@ -11,6 +11,18 @@ class Agent {
 
 /* ---------------- Tools ---------------- */
 const Tools = {
+  // Village search: Indian places matching what the farmer has typed so far.
+  async searchPlaces(q) {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json&countryCode=IN`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("search " + res.status);
+    const data = await res.json();
+    return (data.results || []).map((h) => ({
+      name: h.name, district: h.admin2 || "", admin: h.admin1 || "", lat: h.latitude, lon: h.longitude,
+      kind: h.feature_code, population: h.population || 0
+    }));
+  },
+
   async geocode(place) {
     const tries = [place, place.split(",")[0].trim()];
     for (const q of tries) {
@@ -79,13 +91,14 @@ class WeatherAgent extends Agent {
     const t = trace.start(this, "geocode(\"" + ctx.farm.location + "\") → forecast(lat, lon)");
     let daily, source = "Open-Meteo (live)";
     try {
-      const place = await Tools.geocode(ctx.farm.location);
+      // Use the exact place picked from search (or GPS); otherwise geocode the typed text.
+      const place = ctx.farm.place || await Tools.geocode(ctx.farm.location);
       ctx.place = place;
       daily = await Tools.forecast(place.lat, place.lon);
     } catch (e) {
       daily = Tools.syntheticForecast();
       source = "offline sample forecast (network unavailable)";
-      ctx.place = { name: ctx.farm.location, admin: "", lat: null, lon: null };
+      ctx.place = ctx.farm.place || { name: ctx.farm.location, admin: "", lat: null, lon: null };
     }
     const sum = (a) => a.reduce((x, y) => x + (y || 0), 0);
     const avg = (a) => sum(a) / a.length;
@@ -108,7 +121,8 @@ class WeatherAgent extends Agent {
       ((daily.precipitation_probability_max[i + 1] ?? 0) < 50));
     w.sprayDay = idx >= 0 ? daily.time[idx] : null;
     ctx.weather = w;
-    t.done(`${ctx.place.name}${ctx.place.admin ? ", " + ctx.place.admin : ""}: ${w.minTemp}–${w.maxTemp}°C, ${w.rainMm} mm rain over ${w.rainDays} rainy day(s), humidity up to ${w.maxHumidity}%. Source: ${source}.`);
+    const where = [ctx.place.name, ctx.place.district !== ctx.place.name ? ctx.place.district : "", ctx.place.admin].filter(Boolean).join(", ");
+    t.done(`${where}: ${w.minTemp}–${w.maxTemp}°C, ${w.rainMm} mm rain over ${w.rainDays} rainy day(s), humidity up to ${w.maxHumidity}%. Source: ${source}.`);
   }
 }
 
@@ -202,7 +216,30 @@ class SchemeAgent extends Agent {
 const I18N = {
   en: { today: "Do this week", risk: "Crop health", water: "Water", market: "Market", schemes: "Schemes you can use", spray: "Best spray window", none: "No safe spray window in the next 7 days — wait." },
   hi: { today: "इस हफ्ते करें", risk: "फसल स्वास्थ्य", water: "सिंचाई", market: "बाज़ार", schemes: "आपके लिए सरकारी योजनाएँ", spray: "छिड़काव का सही दिन", none: "अगले 7 दिनों में सुरक्षित छिड़काव का दिन नहीं — रुकें।" },
-  mr: { today: "या आठवड्यात करा", risk: "पीक आरोग्य", water: "पाणी", market: "बाजार", schemes: "तुमच्यासाठी सरकारी योजना", spray: "फवारणीसाठी योग्य दिवस", none: "पुढील ७ दिवसांत सुरक्षित फवारणी दिवस नाही — थांबा." }
+  mr: { today: "या आठवड्यात करा", risk: "पीक आरोग्य", water: "पाणी", market: "बाजार", schemes: "तुमच्यासाठी सरकारी योजना", spray: "फवारणीसाठी योग्य दिवस", none: "पुढील ७ दिवसांत सुरक्षित फवारणी दिवस नाही — थांबा." },
+  gu: { today: "આ અઠવાડિયે કરો", schemes: "તમારા માટે સરકારી યોજનાઓ", spray: "છંટકાવ માટે યોગ્ય દિવસ", none: "આગામી 7 દિવસમાં છંટકાવ માટે સુરક્ષિત દિવસ નથી — રાહ જુઓ." },
+  pa: { today: "ਇਸ ਹਫ਼ਤੇ ਕਰੋ", schemes: "ਤੁਹਾਡੇ ਲਈ ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ", spray: "ਛਿੜਕਾਅ ਲਈ ਸਹੀ ਦਿਨ", none: "ਅਗਲੇ 7 ਦਿਨਾਂ ਵਿੱਚ ਛਿੜਕਾਅ ਲਈ ਸੁਰੱਖਿਅਤ ਦਿਨ ਨਹੀਂ — ਉਡੀਕ ਕਰੋ।" },
+  bn: { today: "এই সপ্তাহে করুন", schemes: "আপনার জন্য সরকারি প্রকল্প", spray: "স্প্রে করার সঠিক দিন", none: "আগামী ৭ দিনে স্প্রে করার নিরাপদ দিন নেই — অপেক্ষা করুন।" },
+  ta: { today: "இந்த வாரம் செய்ய வேண்டியவை", schemes: "உங்களுக்கான அரசுத் திட்டங்கள்", spray: "தெளிப்பதற்கு ஏற்ற நாள்", none: "அடுத்த 7 நாட்களில் தெளிக்க பாதுகாப்பான நாள் இல்லை — காத்திருங்கள்." },
+  te: { today: "ఈ వారం చేయవలసినవి", schemes: "మీ కోసం ప్రభుత్వ పథకాలు", spray: "పిచికారీకి సరైన రోజు", none: "రాబోయే 7 రోజుల్లో పిచికారీకి సురక్షితమైన రోజు లేదు — వేచి ఉండండి." },
+  kn: { today: "ಈ ವಾರ ಮಾಡಬೇಕಾದವು", schemes: "ನಿಮಗಾಗಿ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು", spray: "ಸಿಂಪಡಣೆಗೆ ಸೂಕ್ತ ದಿನ", none: "ಮುಂದಿನ 7 ದಿನಗಳಲ್ಲಿ ಸಿಂಪಡಣೆಗೆ ಸುರಕ್ಷಿತ ದಿನವಿಲ್ಲ — ಕಾಯಿರಿ." },
+  ml: { today: "ഈ ആഴ്ച ചെയ്യേണ്ടവ", schemes: "നിങ്ങൾക്കുള്ള സർക്കാർ പദ്ധതികൾ", spray: "തളിക്കാൻ അനുയോജ്യമായ ദിവസം", none: "അടുത്ത 7 ദിവസത്തിൽ തളിക്കാൻ സുരക്ഷിതമായ ദിവസമില്ല — കാത്തിരിക്കുക." },
+  or: { today: "ଏହି ସପ୍ତାହରେ କରନ୍ତୁ", schemes: "ଆପଣଙ୍କ ପାଇଁ ସରକାରୀ ଯୋଜନା", spray: "ସ୍ପ୍ରେ ପାଇଁ ଉପଯୁକ୍ତ ଦିନ", none: "ଆଗାମୀ 7 ଦିନରେ ସ୍ପ୍ରେ ପାଇଁ ସୁରକ୍ଷିତ ଦିନ ନାହିଁ — ଅପେକ୍ଷା କରନ୍ତୁ।" }
+};
+
+// Language catalogue: display name, Gemini instruction, and speech voice code.
+const LANGS = {
+  en: { label: "English", llm: "simple English", voice: "en-IN" },
+  hi: { label: "हिन्दी · Hindi", llm: "simple Hindi (Devanagari script)", voice: "hi-IN" },
+  mr: { label: "मराठी · Marathi", llm: "simple Marathi (Devanagari script)", voice: "mr-IN" },
+  gu: { label: "ગુજરાતી · Gujarati", llm: "simple Gujarati (Gujarati script)", voice: "gu-IN" },
+  pa: { label: "ਪੰਜਾਬੀ · Punjabi", llm: "simple Punjabi (Gurmukhi script)", voice: "pa-IN" },
+  bn: { label: "বাংলা · Bengali", llm: "simple Bengali (Bengali script)", voice: "bn-IN" },
+  ta: { label: "தமிழ் · Tamil", llm: "simple Tamil (Tamil script)", voice: "ta-IN" },
+  te: { label: "తెలుగు · Telugu", llm: "simple Telugu (Telugu script)", voice: "te-IN" },
+  kn: { label: "ಕನ್ನಡ · Kannada", llm: "simple Kannada (Kannada script)", voice: "kn-IN" },
+  ml: { label: "മലയാളം · Malayalam", llm: "simple Malayalam (Malayalam script)", voice: "ml-IN" },
+  or: { label: "ଓଡ଼ିଆ · Odia", llm: "simple Odia (Odia script)", voice: "or-IN" }
 };
 
 class SynthesizerAgent extends Agent {
@@ -211,7 +248,7 @@ class SynthesizerAgent extends Agent {
   templatePlan(ctx) {
     const L = I18N[ctx.farm.lang];
     const crop = KNOWLEDGE.crops[ctx.farm.crop];
-    const cropName = ctx.farm.lang === "en" ? crop.label : crop[ctx.farm.lang];
+    const cropName = crop[ctx.farm.lang] || crop.label;
     const steps = [];
     if (ctx.risk.risks.length) steps.push(...ctx.risk.risks.map((r) => `<b>${r.name}:</b> ${r.action}`));
     steps.push(ctx.irrigation.advice);
@@ -236,7 +273,7 @@ class SynthesizerAgent extends Agent {
       t.done("Composed plan with the offline rule engine (no LLM key set).");
       return;
     }
-    const langName = { en: "simple English", hi: "simple Hindi (Devanagari)", mr: "simple Marathi (Devanagari)" }[ctx.farm.lang];
+    const langName = LANGS[ctx.farm.lang].llm;
     const facts = {
       farm: ctx.farm, place: ctx.place,
       weather: { ...ctx.weather, daily: undefined }, risk: ctx.risk, irrigation: ctx.irrigation,

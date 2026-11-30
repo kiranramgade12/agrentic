@@ -1,6 +1,10 @@
 // KrishiMitra AI — UI wiring.
 const $ = (id) => document.getElementById(id);
 
+// Populate language list
+$("lang").innerHTML = Object.entries(LANGS).map(([k, l]) => `<option value="${k}">${l.label}</option>`).join("");
+$("lang").addEventListener("change", refreshHint);
+
 // Populate crop list
 for (const [key, c] of Object.entries(KNOWLEDGE.crops)) {
   const o = document.createElement("option");
@@ -17,9 +21,10 @@ function getLLM() {
 }
 function refreshHint() {
   const { apiKey, model } = getLLM();
+  const lang = LANGS[$("lang").value] || LANGS.en;
   $("modeHint").textContent = apiKey
-    ? `Mode: Agents + Gemini (${model}) for multilingual synthesis.`
-    : "Mode: offline rule engine (no API key needed). Add a Gemini key in ⚙️ for LLM synthesis.";
+    ? `Mode: Agents + Gemini (${model}). The full plan will be written in ${lang.label.split(" · ").pop()}.`
+    : "Mode: offline rule engine (no API key needed)." + ($("lang").value !== "en" ? " Offline mode translates headings only. Add a Gemini key in ⚙️ for a fully translated plan." : " Add a Gemini key in ⚙️ for LLM synthesis.");
 }
 $("settingsBtn").onclick = () => {
   const { apiKey, model } = getLLM();
@@ -83,7 +88,7 @@ $("farmForm").addEventListener("submit", async (e) => {
   $("cards").innerHTML = ""; $("plan").innerHTML = `<div class="placeholder"><span>⏳</span><p>Specialists are working…</p></div>`;
   const ctx = {
     farm: {
-      location: $("location").value.trim(), crop: $("crop").value, stage: $("stage").value,
+      location: $("location").value.trim(), place: Search.selected, crop: $("crop").value, stage: $("stage").value,
       land: parseFloat($("land").value) || 1, irrigation: $("irrigation").value,
       lang: $("lang").value, kcc: $("kcc").value, question: $("question").value.trim()
     },
@@ -115,7 +120,9 @@ $("speakBtn").onclick = () => {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(lastPlanText);
-  u.lang = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" }[$("lang").value];
+  u.lang = LANGS[$("lang").value].voice;
+  const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-").toLowerCase() === u.lang.toLowerCase());
+  if (v) u.voice = v;
   speechSynthesis.speak(u);
 };
 
@@ -128,6 +135,78 @@ const PRESETS = {
 document.querySelectorAll("#presets .chip").forEach((chip) => chip.addEventListener("click", () => {
   const p = PRESETS[chip.dataset.preset];
   for (const [k, v] of Object.entries(p)) $(k).value = v;
+  Search.clear();
   document.querySelectorAll("#presets .chip").forEach((c) => c.classList.toggle("on", c === chip));
   $("farmForm").requestSubmit();
 }));
+
+// ---------- Village search (autocomplete) ----------
+const Search = (() => {
+  const input = $("location"), list = $("suggest"), picked = $("picked");
+  let selected = null, items = [], active = -1, timer = null, seq = 0;
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const highlight = (name, q) => {
+    const i = name.toLowerCase().indexOf(q.toLowerCase());
+    return i < 0 ? esc(name) : esc(name.slice(0, i)) + "<mark>" + esc(name.slice(i, i + q.length)) + "</mark>" + esc(name.slice(i + q.length));
+  };
+  const open = (html) => { list.innerHTML = html; list.hidden = false; input.setAttribute("aria-expanded", "true"); };
+  const close = () => { list.hidden = true; active = -1; input.setAttribute("aria-expanded", "false"); };
+  const label = (p) => [p.name, p.district && p.district !== p.name ? p.district : "", p.admin].filter(Boolean).join(", ");
+
+  function choose(p) {
+    selected = p;
+    input.value = [p.name, p.district && p.district !== p.name ? p.district : ""].filter(Boolean).join(", ");
+    picked.textContent = `✓ ${label(p)} · ${p.lat.toFixed(3)}°N, ${p.lon.toFixed(3)}°E`;
+    close();
+  }
+  function render(q) {
+    if (!items.length) return open(`<li class="info">No village found for “${esc(q)}”. Try a nearby town or district.</li>`);
+    open(items.map((p, i) => `<li role="option" data-i="${i}" class="${i === active ? "active" : ""}">
+      <span class="pin">${p.kind && p.kind.startsWith("PPLA") ? "🏙️" : "🏡"}</span>
+      <span>${highlight(p.name, q)}<small>${esc([p.district, p.admin].filter(Boolean).join(", "))}</small></span></li>`).join(""));
+  }
+  async function lookup(q) {
+    const my = ++seq;
+    open(`<li class="info">Searching…</li>`);
+    try {
+      const res = await Tools.searchPlaces(q.split(",")[0].trim());
+      if (my !== seq) return;               // a newer keystroke won
+      items = res; active = items.length ? 0 : -1; render(q.split(",")[0].trim());
+    } catch (_) {
+      if (my === seq) open(`<li class="info">Search needs internet. You can still type the name and press Run.</li>`);
+    }
+  }
+  input.addEventListener("input", () => {
+    selected = null; picked.textContent = "";
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2) return close();
+    timer = setTimeout(() => lookup(q), 250);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (list.hidden || !items.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % items.length; render(input.value.split(",")[0].trim()); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + items.length) % items.length; render(input.value.split(",")[0].trim()); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(items[active]); }
+    else if (e.key === "Escape") close();
+  });
+  list.addEventListener("mousedown", (e) => {   // mousedown fires before the input loses focus
+    const li = e.target.closest("li[data-i]"); if (!li) return;
+    e.preventDefault(); choose(items[+li.dataset.i]);
+  });
+  input.addEventListener("blur", () => setTimeout(close, 120));
+  input.addEventListener("focus", () => { if (items.length && !selected && input.value.trim().length >= 2) render(input.value.split(",")[0].trim()); });
+
+  // 📍 Use my location
+  $("gpsBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) { picked.textContent = "Location not available on this device."; return; }
+    const b = $("gpsBtn"); b.classList.add("busy"); picked.textContent = "Finding your location…";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      b.classList.remove("busy");
+      choose({ name: "My farm (GPS)", district: "", admin: "", lat: pos.coords.latitude, lon: pos.coords.longitude });
+    }, () => { b.classList.remove("busy"); picked.textContent = "Couldn't get your location. Please search your village instead."; },
+    { enableHighAccuracy: true, timeout: 10000 });
+  });
+
+  return { get selected() { return selected; }, clear() { selected = null; items = []; picked.textContent = ""; close(); } };
+})();

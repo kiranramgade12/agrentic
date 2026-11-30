@@ -21,7 +21,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: Inter, "Noto Sans Devanagari", system-ui, sans-serif;
+  font-family: Inter, "Noto Sans Devanagari", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Oriya", system-ui, sans-serif;
   color: var(--ink); line-height: 1.55; overflow-x: hidden;
   background:
     radial-gradient(1200px 500px at 90% 0%, #e2f3d8 0%, transparent 60%),
@@ -204,3 +204,20 @@ footer p { margin: 4px 0; }
   .countdown { font-size: 20px; }
   .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+
+/* ---------- village search ---------- */
+.search-wrap { position: relative; margin: 5px 0 4px; }
+.search-wrap input { margin-top: 0; padding-left: 36px; padding-right: 44px; }
+.search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: .6; pointer-events: none; }
+.gps { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: var(--green-soft); border-radius: 9px; width: 32px; height: 32px; cursor: pointer; font-size: 15px; }
+.gps:hover { background: #d6efd6; }
+.gps.busy { animation: pulse 1s infinite; }
+.suggest { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(20,34,24,.16); max-height: 300px; overflow-y: auto; }
+.suggest li { padding: 9px 10px; border-radius: 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.suggest li .pin { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; background: var(--green-soft); }
+.suggest li small { display: block; color: var(--muted); font-size: 12px; }
+.suggest li mark { background: #fef08a; color: inherit; border-radius: 3px; padding: 0 1px; }
+.suggest li.active, .suggest li:hover { background: #f0f8ec; }
+.suggest li.info { cursor: default; color: var(--muted); justify-content: center; }
+.suggest li.info:hover { background: none; }
+.picked { margin: 0 0 12px; font-size: 12px; color: var(--green); min-height: 16px; }

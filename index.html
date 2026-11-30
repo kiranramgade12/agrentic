@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14532d" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati&family=Noto+Sans+Gurmukhi&family=Noto+Sans+Bengali&family=Noto+Sans+Tamil&family=Noto+Sans+Telugu&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Oriya&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -25,7 +25,7 @@
     <div class="stats">
       <div><b>9</b><span>cooperating agents</span></div>
       <div><b>Live</b><span>village weather</span></div>
-      <div><b>3</b><span>languages + voice</span></div>
+      <div><b>11</b><span>Indian languages + voice</span></div>
       <div><b>₹0</b><span>server cost</span></div>
     </div>
   </div>
@@ -41,9 +41,15 @@
       <button type="button" class="chip" data-preset="nashik">🧅 Onion · Nashik (harvest)</button>
     </div>
     <form id="farmForm">
-      <label>📍 Village / town / district
-        <input id="location" required placeholder="e.g. Jath, Sangli" value="Jath, Sangli" />
-      </label>
+      <label for="location">📍 Village / town / district</label>
+      <div class="search-wrap" id="searchWrap">
+        <span class="search-ico">🔍</span>
+        <input id="location" required placeholder="Search your village, e.g. Jath" value="Jath, Sangli" autocomplete="off"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
+        <button type="button" id="gpsBtn" class="gps" title="Use my current location">📍</button>
+        <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+      </div>
+      <p class="picked" id="picked"></p>
       <div class="row">
         <label>🌿 Crop <select id="crop"></select></label>
         <label>⏳ Crop stage
@@ -68,11 +74,7 @@
       </div>
       <div class="row">
         <label>🗣️ Language
-          <select id="lang">
-            <option value="en">English</option>
-            <option value="hi">हिन्दी (Hindi)</option>
-            <option value="mr">मराठी (Marathi)</option>
-          </select>
+          <select id="lang"></select>
         </label>
         <label>💳 Kisan Credit Card?
           <select id="kcc"><option value="no">No</option><option value="yes">Yes</option></select>
