@@ -2,7 +2,7 @@
 
 **Build 2036 · Theme: Applied AI & Agentic Intelligence**
 
-KrishiMitra AI is an agentic copilot for India's small farmers. Tell it your village, crop, stage, land and question. An **Orchestrator agent** then plans and coordinates five specialist agents. They combine a live hyper-local weather forecast, crop-health rules, water balance, mandi price trends and government-scheme eligibility into **one prioritised weekly action plan** in English, हिन्दी or मराठी. The plan can also be read aloud.
+KrishiMitra AI is an agentic copilot for India's small farmers. Tell it your village, crop, stage, land and question. An **Orchestrator agent** then plans and coordinates five specialist agents. They combine a live hyper-local weather forecast, crop-health rules, water balance, mandi price trends and government-scheme eligibility into **one prioritised weekly action plan** in 11 Indian languages. The plan can also be read aloud.
 
 > 86% of Indian farmers are small or marginal. Advice comes from scattered sources (weather apps, dealers, WhatsApp, mandi rumours) and rarely fits *their* crop, *their* village and *this* week. KrishiMitra joins it up.
 
@@ -16,6 +16,8 @@ Every farm app stops at advice. KrishiMitra's agents take the next step, and the
 | 🐛 **Village Swarm** | Farm agents share **anonymous pest sightings** (1 km grid, no identity). A least-squares fit gives spread speed and **ETA to your farm**, combined with the Weather Agent's dry spray window: "Blight 2.4 km away, arriving ~2 Dec, so spray on 30 Nov." |
 
 ## ✨ Features
+- **Village search**: type-ahead search of Indian villages and towns (district and state shown), or one-tap 📍 GPS, which pins exact coordinates for the weather agents
+- **11 Indian languages** with read-aloud voice; one-tap demo scenarios
 - **Orchestrator + 9 agents**, 3 of which take action with a visible reasoning trace (which agent ran, which tool it called, what it concluded, how long it took)
 - **Live weather**: geocodes any Indian village and pulls a 7-day forecast (temperature, rain, humidity, ET₀, wind) from Open-Meteo, with no API key
 - **Crop Health Agent**: disease/pest and heat/cold-stress triggers for 10 crops (pomegranate, grapes, sugarcane, soybean, cotton, onion, tomato, wheat, paddy, tur)
@@ -23,7 +25,7 @@ Every farm app stops at advice. KrishiMitra's agents take the next step, and the
 - **Spray-window finder**: first day with low rain probability and low wind
 - **Market Agent**: sell / hold / sell-in-tranches decision from price trend, crop stage and rain risk
 - **Scheme Agent**: matches PM-KISAN, PMFBY, KCC, PMKSY, PM-KUSUM, Soil Health Card and e-NAM to the farm profile, with official links
-- **Synthesizer Agent**: an optional Google Gemini call writes a grounded plan in simple Hindi or Marathi. Without a key, it runs fully offline on a rule engine
+- **Synthesizer Agent**: an optional Google Gemini call writes a grounded plan in any of **11 Indian languages** (Hindi, Marathi, Gujarati, Punjabi, Bengali, Tamil, Telugu, Kannada, Malayalam, Odia, English). Without a key, it runs fully offline on a rule engine
 - **Voice output** (Web Speech API, `hi-IN` / `mr-IN` / `en-IN`) and one-tap copy for WhatsApp sharing
 - **Zero backend, zero cost**: a static site that runs on any phone browser and is deployable on GitHub Pages
 
