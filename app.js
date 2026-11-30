@@ -31,12 +31,16 @@ $("settings").addEventListener("close", () => {
     if ($("settings").returnValue === "save") {
       localStorage.setItem("km_key", $("apiKey").value.trim());
       localStorage.setItem("km_model", $("model").value.trim() || "gemini-2.5-flash");
-    } else if ($("settings").returnValue === "clear") {
-      localStorage.removeItem("km_key");
     }
   } catch (_) {}
   refreshHint();
 });
+$("clearKey").onclick = () => {
+  try { localStorage.removeItem("km_key"); } catch (_) {}
+  $("apiKey").value = "";
+  refreshHint();
+  $("settings").close("clear");
+};
 refreshHint();
 
 // Trace UI
@@ -74,9 +78,9 @@ function renderCards(ctx) {
 let lastPlanText = "";
 $("farmForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const btn = $("runBtn");
-  btn.disabled = true; btn.textContent = "Agents working…";
-  $("cards").innerHTML = ""; $("plan").innerHTML = `<p class="muted">Specialists are working…</p>`;
+  const btn = $("runBtn"), lbl = btn.querySelector(".label");
+  btn.disabled = true; btn.classList.add("busy"); lbl.textContent = "Agents working…";
+  $("cards").innerHTML = ""; $("plan").innerHTML = `<div class="placeholder"><span>⏳</span><p>Specialists are working…</p></div>`;
   const ctx = {
     farm: {
       location: $("location").value.trim(), crop: $("crop").value, stage: $("stage").value,
@@ -87,6 +91,7 @@ $("farmForm").addEventListener("submit", async (e) => {
   };
   try {
     const trace = makeTrace();
+    if (window.innerWidth < 1150) document.querySelector(".trace-panel").scrollIntoView({ behavior: "smooth", block: "start" });
     await new Orchestrator().run(ctx, trace);
     renderCards(ctx);
     ActUI.attach(ctx, trace);
@@ -96,7 +101,7 @@ $("farmForm").addEventListener("submit", async (e) => {
   } catch (err) {
     $("plan").innerHTML = `<p style="color:var(--red)">Something went wrong: ${err.message}</p>`;
   } finally {
-    btn.disabled = false; btn.textContent = "▶ Run agents";
+    btn.disabled = false; btn.classList.remove("busy"); lbl.textContent = "▶ Run agents again";
   }
 });
 
@@ -113,3 +118,16 @@ $("speakBtn").onclick = () => {
   u.lang = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" }[$("lang").value];
   speechSynthesis.speak(u);
 };
+
+// One-tap demo scenarios
+const PRESETS = {
+  jath:     { location: "Jath, Sangli", crop: "pomegranate", stage: "vegetative", land: 2.5, irrigation: "borewell", lang: "mr", kcc: "no", question: "Should I irrigate or spray this week, and should I sell now or wait?" },
+  yavatmal: { location: "Yavatmal", crop: "cotton", stage: "flowering", land: 4, irrigation: "rainfed", lang: "hi", kcc: "yes", question: "Is there pest risk this week, and do I need water?" },
+  nashik:   { location: "Lasalgaon, Nashik", crop: "onion", stage: "harvest", land: 3, irrigation: "drip", lang: "en", kcc: "no", question: "Should I sell my onions now or hold?" }
+};
+document.querySelectorAll("#presets .chip").forEach((chip) => chip.addEventListener("click", () => {
+  const p = PRESETS[chip.dataset.preset];
+  for (const [k, v] of Object.entries(p)) $(k).value = v;
+  document.querySelectorAll("#presets .chip").forEach((c) => c.classList.toggle("on", c === chip));
+  $("farmForm").requestSubmit();
+}));
