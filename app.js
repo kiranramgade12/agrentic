@@ -1,4 +1,4 @@
-// KrishiMitra AI — UI wiring.
+// Agrentic — UI wiring.
 const $ = (id) => document.getElementById(id);
 
 // Populate language list

@@ -1,4 +1,4 @@
-// KrishiMitra AI — domain knowledge used by the specialist agents.
+// Agrentic — domain knowledge used by the specialist agents.
 // Agronomy thresholds are simplified, general guidance for a prototype.
 // Market prices are ILLUSTRATIVE demo data (to be replaced by Agmarknet / eNAM feeds).
 

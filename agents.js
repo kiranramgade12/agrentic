@@ -1,4 +1,4 @@
-// KrishiMitra AI — agent runtime.
+// Agrentic — agent runtime.
 // An Orchestrator plans which specialist agents to call; each agent reads/writes a shared
 // "blackboard" (context), calls its tools, and reports its reasoning to the trace.
 
@@ -280,7 +280,7 @@ class SynthesizerAgent extends Agent {
       market: ctx.market, villageSwarm: ctx.swarm && { pest: ctx.swarm.pest, alert: ctx.swarm.alert, advice: ctx.swarm.advice },
       insuranceClaim: ctx.claim, schemes: ctx.schemes.map((s) => ({ name: s.name, benefit: s.benefit, portal: s.portal }))
     };
-    const prompt = `You are KrishiMitra, a trusted farm advisor for small Indian farmers.
+    const prompt = `You are Agrentic, a trusted farm advisor for small Indian farmers.
 Using ONLY the facts below (produced by specialist agents), write a short, practical weekly action plan in ${langName}.
 Answer the farmer's question directly first: "${ctx.farm.question || "What should I do this week?"}".
 If villageSwarm alert is High or insuranceClaim status is \"event\", put those first as urgent.

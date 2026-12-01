@@ -1,4 +1,4 @@
-// KrishiMitra AI — "Agents that ACT".
+// Agrentic — "Agents that ACT".
 // 1) Village Swarm: farm agents share anonymous pest sightings → early warning before a pest reaches you.
 // 2) Claim Guardian: watches for insured perils and drafts the PMFBY 72-hour loss intimation automatically.
 // 3) Bargaining Agent: negotiates live with buyer agents and brings back the best NET deal for approval.
@@ -20,7 +20,7 @@ const rupee = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 class SwarmAgent extends Agent {
   constructor() { super("Village Swarm Agent", "🐛", "Gossips with neighbouring farm agents to detect an approaching pest"); }
 
-  // Prototype: simulates the anonymous reports other KrishiMitra agents would publish (1 km grid, no identity).
+  // Prototype: simulates the anonymous reports other Agrentic agents would publish (1 km grid, no identity).
   neighbourReports(ctx) {
     const rnd = seededRandom(ctx.farm.location.toLowerCase() + ctx.farm.crop);
     const crop = KNOWLEDGE.crops[ctx.farm.crop];

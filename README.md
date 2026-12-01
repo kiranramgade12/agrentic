@@ -1,19 +1,19 @@
-# 🌾 KrishiMitra AI — Multi-Agent Farm Copilot
+# 🌾 Agrentic — Multi-Agent Farm Copilot
 
 **Build 2036 · Theme: Applied AI & Agentic Intelligence**
 
-KrishiMitra AI is an agentic copilot for India's small farmers. Tell it your village, crop, stage, land and question. An **Orchestrator agent** then plans and coordinates five specialist agents. They combine a live hyper-local weather forecast, crop-health rules, water balance, mandi price trends and government-scheme eligibility into **one prioritised weekly action plan** in 11 Indian languages. The plan can also be read aloud.
+Agrentic is an agentic copilot for India's small farmers. Tell it your village, crop, stage, land and question. An **Orchestrator agent** then plans and coordinates five specialist agents. They combine a live hyper-local weather forecast, crop-health rules, water balance, mandi price trends and government-scheme eligibility into **one prioritised weekly action plan** in 11 Indian languages. The plan can also be read aloud.
 
-> 86% of Indian farmers are small or marginal. Advice comes from scattered sources (weather apps, dealers, WhatsApp, mandi rumours) and rarely fits *their* crop, *their* village and *this* week. KrishiMitra joins it up.
+> 86% of Indian farmers are small or marginal. Advice comes from scattered sources (weather apps, dealers, WhatsApp, mandi rumours) and rarely fits *their* crop, *their* village and *this* week. Agrentic joins it up.
 
 ## 🚀 What makes it unique: agents that *act*
-Every farm app stops at advice. KrishiMitra's agents take the next step, and the farmer approves before anything is final.
+Every farm app stops at advice. Agrentic's agents take the next step, and the farmer approves before anything is final.
 
 | Agent | What it does for the farmer |
 |---|---|
 | 💬 **Bargaining Agent** | Negotiates live with buyer agents (local trader, FPO, processor/exporter) over up to 4 rounds. It argues with real leverage (price trend, grade, bulk lot, dry forecast, rival bids) and ranks deals by **net** income after transport and payment delay. Nothing is sold until the farmer taps **Approve**. |
 | 🛡️ **Claim Guardian** | PMFBY requires localised losses (hail, inundation) to be reported within **72 hours**, and many farmers miss this. The agent scans the last 72 h of weather on the farm, detects the peril, **auto-drafts the intimation** with weather evidence, GPS and geo-tagged photos, and shows a live countdown. One tap downloads the draft or calls helpline 14447. |
-| 🐛 **Village Swarm** | Farm agents share **anonymous pest sightings** (1 km grid, no identity). A least-squares fit gives spread speed and **ETA to your farm**, combined with the Weather Agent's dry spray window: "Blight 2.4 km away, arriving ~2 Dec, so spray on 30 Nov." |
+| 🐛 **Village Swarm** | Farm agents share **anonymous pest sightings** (1 km grid, no identity). A least-squares fit gives spread speed and **ETA to your farm**, combined with the Weather Agent's dry spray window: "Blight 2.4 km away, arriving in ~2 days, so spray on the next dry day." |
 
 ## ✨ Features
 - **Village search**: type-ahead search of Indian villages and towns (district and state shown), or one-tap 📍 GPS, which pins exact coordinates for the weather agents
@@ -54,14 +54,14 @@ HTML5, CSS3, vanilla JavaScript (ES2020) · custom agent runtime (Orchestrator /
 
 ## 🚀 Run it
 ```bash
-git clone https://github.com/kiranramgade12/krishimitra-ai.git
-cd krishimitra-ai
+git clone https://github.com/kiranramgade12/agrentic.git
+cd agrentic
 python3 -m http.server 8000   # or just open index.html
 ```
 Open http://localhost:8000, then click **Run agents**. To enable LLM synthesis, open **⚙️ LLM settings** and paste a Gemini API key (free from Google AI Studio). The key is stored only in your browser.
 
 ### Deploy on GitHub Pages
-Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / root → Save. Your site goes live at `https://kiranramgade12.github.io/krishimitra-ai/`.
+Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / root → Save. Your site goes live at `https://kiranramgade12.github.io/agrentic/`.
 
 ## 📁 Structure
 ```
